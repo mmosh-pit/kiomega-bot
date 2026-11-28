@@ -1,0 +1,12 @@
+- name: openaiapi
+  loader: python
+  location: "{REPO}/providers"
+- name: openai
+  loader: python
+  location: "{REPO}/providers"
+- name: kiduna_plugin
+  loader: python
+  location: "{REPO}/plugins/kiduna"
+- name: kiduna_skill
+  loader: metta
+  location: "{REPO}/plugins/kiduna"

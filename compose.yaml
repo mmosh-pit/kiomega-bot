@@ -1,0 +1,73 @@
+name: kiduna-omega-bot
+services:
+  bridge:
+    build:
+      context: .
+      target: bridge
+    init: true
+    restart: "no"
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    environment:
+      TG_BOT_TOKEN: ${TG_BOT_TOKEN:?Run python3 bot.py setup}
+      TG_OWNER_ID: ${TG_OWNER_ID:?Set your numeric Telegram user ID}
+      KIDUNA_API_URL: ${KIDUNA_API_URL:-}
+      KIDUNA_BACKEND_URL: ${KIDUNA_BACKEND_URL:-}
+      KIDUNA_KI_URL: ${KIDUNA_KI_URL:-}
+      KIDUNA_TOKEN: ${KIDUNA_TOKEN:-}
+      KIDUNA_INTERNAL_KEY: ${KIDUNA_INTERNAL_KEY:-}
+      KIDUNA_WRITES: ${KIDUNA_WRITES:-off}
+      KIDUNA_ALLOWED_DUNAS: ${KIDUNA_ALLOWED_DUNAS:-}
+      MAX_DAILY_MODEL_CALLS: ${MAX_DAILY_MODEL_CALLS:-24}
+      MAX_GOAL_MODEL_CALLS: ${MAX_GOAL_MODEL_CALLS:-40}
+    secrets: [bridge_key]
+    healthcheck:
+      test: ["CMD", "python3", "-m", "bot_bridge.health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes: [state:/data]
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    networks: [agent, outbound]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    logging:
+      options: {max-size: "5m", max-file: "2"}
+  omega:
+    build:
+      context: .
+      target: omega
+    init: true
+    tty: true
+    stdin_open: true
+    restart: "no"
+    depends_on:
+      bridge:
+        condition: service_healthy
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      OMEGA_PROVIDER: ${OMEGA_PROVIDER:-OpenAI}
+      OMEGA_MODEL: ${OMEGA_MODEL:?Choose an available model ID}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      IMPORT_KB_ON_START: "0"
+    secrets: [bridge_key]
+    volumes: [memory:/PeTTa/repos/Omega/memory]
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+      - /var/tmp:size=64m,mode=1777
+      - /run:size=16m,mode=755
+    networks: [agent, outbound]
+    logging:
+      options: {max-size: "5m", max-file: "2"}
+networks:
+  agent:
+    internal: true
+  outbound: {}
+secrets:
+  bridge_key:
+    file: ./.local/bridge-key
+volumes:
+  memory:
+    name: kiduna-omega-bot_memory
+  state:
+    name: kiduna-omega-bot_state

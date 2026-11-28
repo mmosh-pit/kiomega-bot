@@ -1,0 +1,14 @@
+maxNewInputLoops: 12
+maxWakeLoops: 4
+wakeupInterval: 900
+sleepInterval: 2
+maxOutputToken: 1400
+reasoningMode: low
+maxHistory: 16000
+maxFeedback: 10000
+maxRecallItems: 4
+maxEpisodeRecallLines: 6
+memoryDirectory: ./repos/Omega/memory
+chromaDbPath: /PeTTa/repos/Omega/memory/chroma_db
+memoryExportEnabled: false
+openClawEnabled: disabled

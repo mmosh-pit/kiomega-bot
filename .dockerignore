@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+.archive
+.local
+__pycache__
+**/__pycache__
+**/*.pyc
+tests
