@@ -179,6 +179,11 @@ HTTP call may finish after pause/cancel; its receipt is retained and the goal is
 not automatically resumed. An unresolved write must be reconciled before a new
 goal can replace it.
 
+Telegram command replies use readable summaries. `/dunas` distinguishes role,
+standing and voting rights; a Mage role alone never implies a vote. `/status`
+shows the goal, plan, model budget and approval needs without dumping internal
+account or receipt IDs. The structured bridge API remains available to Omega.
+
 Scheduled review is every 15 minutes. Defaults: at most **24 model calls per
 UTC day, 40 per goal, 6 decisions requests and 8 published Actions per goal**.
 Provider retries are disabled; each model call has a 40-second timeout and

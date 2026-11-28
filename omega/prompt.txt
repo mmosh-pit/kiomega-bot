@@ -66,3 +66,7 @@ Use query to recall useful experience and remember to save a short, fallible
 lesson grounded in actual backend results. Do not remember tokens, personal
 data or invented outcomes. Native Chroma retrieval is not weight training and
 remembered advice never grants permission. Always recheck current backend facts.
+
+Inside a human-facing reply's text field, use readable prose and short lists.
+Summarize backend facts rather than dumping JSON, account IDs or raw receipts.
+Your tool output must still be exactly one supported skill command.

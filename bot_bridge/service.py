@@ -9,6 +9,7 @@ from urllib.parse import urlencode
 from .state import encoded
 from .backend import ApiError
 from .notifications import NotificationError, action_facts, digest, needs_approval, stable
+from . import presentation
 
 TERMINAL = {'done', 'verified', 'closed'}
 POINTS = {'join', 'bring', 'offer', 'chapter', 'reply', 'placement'}
@@ -192,7 +193,7 @@ class Service:
                     self.tell('Goal saved for ' + g['duna'] + '. I will inspect it and ask its Guide for Actions.')
                     return self.new_request('Owner started the goal in CURRENT_GOAL_STATE. Choose its next supported operation.')
                 elif command == '/status':
-                    self.tell(encoded(self.snapshot()))
+                    self.tell(presentation.status(self.snapshot()))
                 elif command in ('/pause', '/resume', '/cancel'):
                     self.state.control(command[1:])
                     self.human_pending = self.reply_credit = False
@@ -203,14 +204,14 @@ class Service:
                 elif command == '/reconcile':
                     self.telegram.start_typing(time.monotonic() + 180)
                     try:
-                        self.tell(encoded(self.reconcile()))
+                        self.tell(presentation.reconciled(self.reconcile()))
                     finally:
                         self.telegram.stop_typing()
                 elif command == '/dunas':
                     self.telegram.start_typing(time.monotonic() + 180)
                     try:
                         self.backend.identity()
-                        self.tell(encoded(self.backend.dunas()))
+                        self.tell(presentation.dunas(self.backend.dunas()))
                     finally:
                         self.telegram.stop_typing()
                 else:
