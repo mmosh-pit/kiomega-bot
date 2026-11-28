@@ -1,4 +1,4 @@
-# Kiduna Omega Telegram POC
+# Kiduna Omega Telegram
 
 Repository: [mmosh-pit/kiomega-bot](https://github.com/mmosh-pit/kiomega-bot).
 
@@ -6,17 +6,6 @@ A **standalone repository** for an Omega Telegram bot that works through
 Kiduna's APIs. Omega, Telegram, its bridge and its memory stay here. The
 external API is served by the existing **kinship-agent-be** application;
 no separate API repository/service is needed.
-
-Status (28 November 2026): the existing local **@eliomg_test_bot** configuration
-reuses the previous POC's Telegram credentials and owner authentication, with
-its memory/state volumes preserved. It points to local Ki on port 8001 using
-a synthetic account with Guest standing in `the-big-kiduna`. Normal login,
-real Ki model response and live-Guide decision retrieval were verified locally.
-QA's external Ki API and backend were checked on 27 November: their health,
-integration switches, migrations and recent security fixes were present.
-Authenticated QA/Telegram testing is pending a QA test integration key.
-Publication remains off. Credentials, archives and runtime state are not
-included in this repository; a fresh clone requires its own setup.
 
 Quick Telegram checks:
 
@@ -38,44 +27,6 @@ Guide decisions have `last_decision` plus `decision_count`. The separate
 with unchanged results and no intervening decision/wait pause the goal; this
 prevents an inspect loop from spending the remaining model budget. `/resume`
 keeps the saved goal and counters, resetting only the repeated-check streak.
-
-Live local check on 26 November: an owner-created goal was found repeating
-Action reads without requesting a decision. After the progress/prompt fix and
-a runtime rebuild, the same saved goal resumed, requested one actual live-Guide
-decision, received zero Actions, and entered a 15-minute wait. No Actions were
-published. This verifies a real decision and wait after restart; it does not
-verify execution or a human approval flow. The loop/metadata regressions are
-covered by the bot's unit tests.
-
-Background notifications compare stable backend facts, not the model's waiting
-text. Unchanged results, record order and routine check timestamps stay quiet;
-notification fingerprints survive restarts. New/changed Actions, confirmation
-requirements, blockers and connection failures/recovery can notify the owner.
-Explicit owner commands and questions still receive replies. `/status` includes
-the latest waiting reason without sending it as an unsolicited message.
-
-During a wait the bridge performs read-only backend checks every 15 minutes
-through Omega v0.1.23's normal channel polling loop. Unchanged checks need no
-model calls and continue even when its model-call quota is exhausted. Changed
-facts can wake Omega to replan within the existing daily/goal budgets. No
-credentials, quotas or publication permissions are changed by this behavior.
-`/pause` still stops the goal's automatic checks.
-After deployment, a real scheduled check completed with the same active goal,
-no automatic notification, and unchanged counters at 20 goal calls and 24
-daily model calls. Sixty unit tests cover the bridge, notifications and typing;
-approval/change alerts use synthetic records in those tests.
-
-Telegram shows its native typing indicator while an accepted owner request is
-being processed by Omega/Ki, including slow API calls. It refreshes every four
-seconds, ends on the reply/wait/pause/error, and expires after at most three
-minutes. Typing failures do not prevent the real response. Background checks
-stay quiet and never show typing. When a model-call limit prevents processing,
-the bot replies once with the limit instead of showing a misleading indicator;
-use `/status` to see usage. Slow `/dunas` and `/reconcile` commands also show
-activity while fetching their result.
-See [Ki's local test instructions](https://github.com/mmosh-pit/kinship-agent-be/blob/dev/docs/EXTERNAL-AGENT-API.md#prepared-local-test-25-november-2026)
-for service startup, login refresh, test evidence and limitations. Stop model
-calls/polling with `python3 bot.py down`; this preserves all Docker volumes.
 
 ## What this bot does
 
