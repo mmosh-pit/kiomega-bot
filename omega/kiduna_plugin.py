@@ -1,5 +1,6 @@
 """v0.1.23 channel/provider plugin; all application authority lives in the bridge."""
 import json
+import os
 from pathlib import Path
 import urllib.error
 import urllib.request
@@ -24,8 +25,12 @@ def restricted_prompt(prompt):
 
 def call(path, body=None):
     key = Path('/PeTTa/repos/Omega/config/bridge.key').read_text().strip()
+    headers = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key}
+    session = config_get_by_key('kidunaSession', '') or os.environ.get('OMEGA_SESSION_ID', '')
+    if session:
+        headers['X-Kiduna-Session'] = str(session)
     req = urllib.request.Request('http://bridge:8091/' + path,
-        data=json.dumps(body or {}).encode(), headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key})
+        data=json.dumps(body or {}).encode(), headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=140) as r:
             return json.load(r)

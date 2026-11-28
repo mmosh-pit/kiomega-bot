@@ -4,8 +4,10 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import providers
+from config import config_get_by_key
 
-MARKER = 'omega-native-smoke-memory-marker'
+SESSION = str(config_get_by_key('kidunaSession', '') or '')
+MARKER = 'omega-native-smoke-memory-marker' + ('-' + SESSION if SESSION else '')
 SEEN = []
 
 
@@ -39,6 +41,8 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *_): pass
 
     def do_POST(self):
+        if SESSION:
+            assert self.headers.get('X-Kiduna-Session') == SESSION, 'Worker session binding was lost'
         body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
         if self.path == '/reserve': result = {'allowed': True}
         elif self.path == '/snapshot': result = {'goal': {'status': 'active', 'objective': 'Offline smoke'}}
@@ -47,7 +51,13 @@ class Handler(BaseHTTPRequestHandler):
             result = {'ok': True, 'synthetic': True}
             if body.get('op') == 'reply':
                 from pathlib import Path
-                Path('/tmp/native-smoke-result.json').write_text(json.dumps({'seen': SEEN, 'dispatch': body}))
+                filename = '/tmp/native-smoke-result' + ('-' + SESSION if SESSION else '') + '.json'
+                Path(filename).write_text(json.dumps({'seen': SEEN, 'dispatch': body}))
+        elif self.path == '/model-failed':
+            from pathlib import Path
+            filename = '/tmp/native-smoke-result' + ('-' + SESSION if SESSION else '') + '.json'
+            Path(filename).write_text(json.dumps({'failed': body, 'seen': SEEN}))
+            result = {'ok': True}
         else: result = {'error': 'unknown'}
         raw = json.dumps(result).encode()
         self.send_response(200); self.send_header('Content-Length', str(len(raw))); self.end_headers()

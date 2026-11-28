@@ -27,6 +27,12 @@ integration key, numeric Telegram owner and provider configuration in `.env`.
 Publishing remains off for the initial delivery. API keys still expire or may
 be revoked; update the private environment and restart when that happens.
 
+`TG_PUBLIC=on` opens all human private DMs. Each chat has its own bot session and
+Omega memory; the configured QA account and Ki's account context remain shared.
+The bridge is the sole Telegram poller and the Omega container schedules one
+isolated native worker at a time. The daily model budget is shared globally.
+The default `off` keeps local/older experiments restricted to `TG_OWNER_ID`.
+
 After provisioning secrets:
 
 ```sh

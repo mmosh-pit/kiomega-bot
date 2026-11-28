@@ -52,7 +52,8 @@ def status(snapshot, now=None):
     budget = snapshot.get('budget') or {}
     lines = ['Ki connection: ' + ('Configured' if snapshot.get('ki_api_configured') else 'Not configured'),
              'Publishing: ' + ('On' if snapshot.get('writes_enabled') else 'Off'),
-             'Model calls today (UTC): ' + str(budget.get('daily_calls', 0)) + '/' + str(budget.get('daily_cap', 24))]
+             ('Shared bot model calls today (UTC): ' if budget.get('shared') else 'Model calls today (UTC): ')
+             + str(budget.get('daily_calls', 0)) + '/' + str(budget.get('daily_cap', 24))]
     goal = snapshot.get('goal')
     if not goal:
         return '\n'.join(lines + ['', 'No saved goal. Ask Ki a question or start with /goal <duna-id> <objective>.'])

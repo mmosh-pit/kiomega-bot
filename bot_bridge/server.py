@@ -10,6 +10,7 @@ from .config import Settings
 from .service import Service
 from .state import State, encoded
 from .telegram import Telegram
+from .public import PublicRegistry
 
 
 def main():
@@ -17,6 +18,8 @@ def main():
     c = Settings.environment()
     if not c.owner.isdigit() or int(c.owner) <= 0 or not c.telegram_token:
         raise SystemExit('Configure a numeric Telegram owner and bot token first')
+    if c.public and c.writes:
+        raise SystemExit('Public QA demo requires KIDUNA_WRITES=off')
     key = Path('/run/secrets/bridge_key').read_text().strip()
     if len(key) < 32:
         raise SystemExit('Missing private bridge capability key')
@@ -30,7 +33,9 @@ def main():
             raise SystemExit('This state belongs to another Telegram owner; use separate volumes')
         saved['owner'] = c.owner
     state.recover()
-    service = Service(state, Backend(c), Telegram(c, state), c)
+    public = PublicRegistry(c, path, state) if c.public else None
+    service = None if public else Service(state, Backend(c), Telegram(c, state), c)
+    if public: public.start()
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -48,12 +53,25 @@ def main():
             if not hmac.compare_digest(self.headers.get('Authorization', ''), 'Bearer ' + key):
                 return self.reply(401, {'error': 'unauthorized'})
             body = {}
+            target = service
             try:
                 size = int(self.headers.get('Content-Length', '0'))
                 if not 0 < size <= 12000:
                     raise ValueError('Invalid request size')
                 body = json.loads(self.rfile.read(size))
-                if self.path == '/snapshot':
+                session = self.headers.get('X-Kiduna-Session', '')
+                if public:
+                    if self.path == '/session' and not session:
+                        result = {'session': public.select(body.get('running'))}
+                    elif self.path == '/worker-exit' and not session:
+                        public.failed(body.get('session'))
+                        result = {'ok': True}
+                    elif self.path == '/snapshot' and not session:
+                        result = {'public_mode': True, 'polling_stopped': public.poller.stopped}
+                    else:
+                        target = public.service(session, existing=True)
+                        result = public.route(session, self.path, body)
+                elif self.path == '/snapshot':
                     result = service.snapshot()
                 elif self.path == '/receive':
                     result = {'message': service.receive()}
@@ -68,26 +86,27 @@ def main():
                     return self.reply(404, {'error': 'not_found'})
                 return self.reply(200, result)
             except ValueError as exc:
-                service.telegram.stop_typing()
-                reason = service.clean(str(exc))
-                if self.path == '/dispatch' and isinstance(body, dict) and body.get('op') in ('inspect', 'observe', 'decide', 'publish'):
+                if target: target.telegram.stop_typing()
+                reason = target.clean(str(exc)) if target else 'Invalid public session or operation'
+                if target and self.path == '/dispatch' and isinstance(body, dict) and body.get('op') in ('inspect', 'observe', 'decide', 'publish'):
                     try:
-                        service.held(reason)
+                        target.held(reason)
                     except Exception:
                         pass
                 return self.reply(409, {'error': 'operation_held', 'reason': reason})
             except (TypeError, KeyError):
-                service.telegram.stop_typing()
+                if target: target.telegram.stop_typing()
                 return self.reply(409, {'error': 'invalid_operation'})
             except Exception:
-                service.telegram.stop_typing()
+                if target: target.telegram.stop_typing()
                 return self.reply(503, {'error': 'bridge_unavailable'})
 
     print('Kiduna bridge ready; credentials and message bodies are not logged.', flush=True)
     try:
         ThreadingHTTPServer(('0.0.0.0', 8091), Handler).serve_forever()
     finally:
-        service.telegram.close()
+        if public: public.close()
+        else: service.telegram.close()
         state.close()
 
 

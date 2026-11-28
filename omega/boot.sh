@@ -14,6 +14,9 @@ chmod 0444 "$target/config/bridge.key"
 # The fresh repository uses its own volume, never the legacy Telegram memory.
 cp /poc/omega/prompt.txt "$target/memory/prompt.txt"
 chown -R 65534:65534 "$target/memory"
+if [ "${TG_PUBLIC:-off}" = on ]; then
+  exec python3 /poc/omega/public_runner.py
+fi
 exec "$target/entrypoint.sh" commchannel=KidunaTelegram provider=KidunaBounded \
   "kidunaProvider=$OMEGA_PROVIDER" "model=$OMEGA_MODEL" embeddingprovider=Local \
   config=/PeTTa/repos/Omega/config/kiduna.yaml \

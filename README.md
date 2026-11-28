@@ -7,6 +7,39 @@ Kiduna's APIs. Omega, Telegram, its bridge and its memory stay here. The
 external API is served by the existing **kinship-agent-be** application;
 no separate API repository/service is needed.
 
+## Public Telegram demo
+
+Set `TG_PUBLIC=on` in the deployment's private `.env` to accept private messages
+from any human Telegram account. There is no user allowlist or Kiduna sign-in
+step. Groups and bot accounts are ignored. `/start` explains that the configured
+QA Kiduna account and Ki's backend account context are shared; users should use
+this as a shared QA demo, not a private personal Kiduna account connection.
+
+The bot keeps each Telegram chat's goal, controls, replies, typing indicator,
+Omega process/history and Chroma memory separate. One central Telegram poller
+feeds a durable per-chat queue. One native worker serves a model turn at a time
+on the small VM, then switches to another waiting chat; deterministic commands
+can reply without waiting for model inference. Each chat may queue five messages.
+Scheduled read-only goal checks continue without occupying the native worker.
+The existing 24-call daily model cap is shared across the entire bot, not granted
+afresh to every user. Public QA mode requires explicit Action publication off;
+normal Ki chat workflows still use the shared QA account's current permissions.
+Real human-confirmation rules still apply.
+
+The original private owner ledger/memory are preserved. The owner's goal is
+copied once into their own public chat ledger; new users get fresh bot sessions.
+`TG_OWNER_ID` remains the operator/legacy-owner ID but is not an access gate
+when public mode is enabled. With `TG_PUBLIC=off` the original owner-only mode
+continues unchanged.
+
+Native isolation checks use the real pinned sandbox and Chroma, scripted
+providers, synthetic data and no external network or persistent volumes:
+
+```sh
+docker build --target omega -t kiduna/omega-public-test:v0.1.23 .
+python3 scripts/public_smoke.py
+```
+
 Quick Telegram checks:
 
 ```text

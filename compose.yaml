@@ -11,6 +11,7 @@ services:
     environment:
       TG_BOT_TOKEN: ${TG_BOT_TOKEN:?Run python3 bot.py setup}
       TG_OWNER_ID: ${TG_OWNER_ID:?Set your numeric Telegram user ID}
+      TG_PUBLIC: ${TG_PUBLIC:-off}
       KIDUNA_API_URL: ${KIDUNA_API_URL:-}
       KIDUNA_BACKEND_URL: ${KIDUNA_BACKEND_URL:-}
       KIDUNA_KI_URL: ${KIDUNA_KI_URL:-}
@@ -46,6 +47,7 @@ services:
     security_opt: ["no-new-privileges:true"]
     environment:
       OMEGA_PROVIDER: ${OMEGA_PROVIDER:-OpenAI}
+      TG_PUBLIC: ${TG_PUBLIC:-off}
       OMEGA_MODEL: ${OMEGA_MODEL:?Choose an available model ID}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}

@@ -17,6 +17,14 @@ Do not recreate a separate gateway repository or move Omega into Ki.
 - Never simulate human taps, forge confirmations, mark a proposed effect done,
   or turn model text/memory into account authority. Unsupported effects wait.
 - Keep synthetic tests distinct from live Telegram/model/backend results.
+- TG_PUBLIC=on accepts all human private DMs through one central Telegram poller.
+  Each chat has a separate ledger, native process, history and Chroma directory.
+  Never start a Telegram poller per model worker or route one chat to another.
+  Public mode is a shared QA-account demo; Ki's backend account context remains
+  shared and must be disclosed. The model-call daily cap is global across chats.
+- Public memory adapters must match pinned v0.1.23 exactly and fail closed on
+  source drift. Run scripts/public_smoke.py with the isolated test image after
+  changes to native session startup, history, sandbox or Chroma paths.
 - Keep scheduled checks running quietly. Notify on material backend changes,
   approval requirements or a new problem needing attention; never on rewritten
   waiting prose. Deduplication must survive restarts. Unchanged waiting checks

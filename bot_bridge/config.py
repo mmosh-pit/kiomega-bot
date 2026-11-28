@@ -30,6 +30,7 @@ class Settings:
     daily_cap: int = 24
     goal_cap: int = 40
     api_url: str = ''
+    public: bool = False
 
     @classmethod
     def environment(cls):
@@ -39,6 +40,7 @@ class Settings:
             ki_url=base_url(os.getenv('KIDUNA_KI_URL', '')), token=os.getenv('KIDUNA_TOKEN', ''),
             internal_key=os.getenv('KIDUNA_INTERNAL_KEY', ''),
             api_url=base_url(os.getenv('KIDUNA_API_URL', '')),
+            public=os.getenv('TG_PUBLIC', 'off') == 'on',
             writes=os.getenv('KIDUNA_WRITES', '').lower() == 'on',
             allowed_dunas=tuple(x.strip() for x in os.getenv('KIDUNA_ALLOWED_DUNAS', '').split(',') if x.strip()),
             daily_cap=max(1, min(int(os.getenv('MAX_DAILY_MODEL_CALLS', '24')), 100)),

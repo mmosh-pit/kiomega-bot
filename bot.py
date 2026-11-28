@@ -61,6 +61,7 @@ def setup():
               'KIDUNA_BACKEND_URL': '', 'KIDUNA_KI_URL': '', 'KIDUNA_TOKEN': '',
               'KIDUNA_INTERNAL_KEY': '', 'KIDUNA_WRITES': 'off', 'KIDUNA_ALLOWED_DUNAS': '',
               'MAX_DAILY_MODEL_CALLS': '24', 'MAX_GOAL_MODEL_CALLS': '40'}
+    values['TG_PUBLIC'] = 'off'
     private_file(ROOT / '.env', '# Private local credentials; never commit or paste into Telegram.\n' +
                  ''.join(k + '=' + quote(v) + '\n' for k, v in values.items()))
     print('Created private .env. Add backend URLs/token locally when available. Writes stay off.')
@@ -76,6 +77,8 @@ def runtime_config():
     data = json.loads(result.stdout)
     b = data['services']['bridge']['environment']
     o = data['services']['omega']['environment']
+    if b.get('TG_PUBLIC', 'off') not in ('on', 'off'):
+        raise ValueError('TG_PUBLIC must be on or off')
     if (o['OMEGA_PROVIDER'] not in ('OpenAI', 'Anthropic') or
             not re.fullmatch(r'[A-Za-z0-9_./:+-]+', o['OMEGA_MODEL']) or
             not o.get('OPENAI_API_KEY' if o['OMEGA_PROVIDER'] == 'OpenAI' else 'ANTHROPIC_API_KEY')):
@@ -87,6 +90,8 @@ def runtime_config():
     base_url(b.get('KIDUNA_API_URL', ''))
     if b.get('KIDUNA_WRITES') not in ('on', 'off'):
         raise ValueError('KIDUNA_WRITES must be on or off')
+    if b.get('TG_PUBLIC', 'off') == 'on' and b.get('KIDUNA_WRITES') == 'on':
+        raise ValueError('Public QA demo requires KIDUNA_WRITES=off')
     connected = bool(b.get('KIDUNA_TOKEN')) and (bool(b.get('KIDUNA_API_URL')) or all(b.get(x) for x in ('KIDUNA_BACKEND_URL', 'KIDUNA_KI_URL', 'KIDUNA_INTERNAL_KEY')))
     if b.get('KIDUNA_WRITES') == 'on' and not connected:
         raise ValueError('Writes require a public API URL and account token, or the legacy direct connection')
