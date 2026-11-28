@@ -1,0 +1,22 @@
+[Unit]
+Description=Kiduna Omega Telegram bot
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/kiomega-bot
+UMask=0077
+ExecStartPre=/usr/bin/python3 bot.py doctor
+ExecStart=/usr/bin/docker compose --env-file .env -f compose.yaml -f compose.cloud.yaml up --detach --wait --wait-timeout 180
+ExecStop=/usr/bin/docker compose --env-file .env -f compose.yaml -f compose.cloud.yaml stop
+Restart=on-failure
+RestartSec=30
+TimeoutStartSec=300
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target

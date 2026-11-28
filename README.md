@@ -65,6 +65,9 @@ Ki chat. Telegram is the interaction surface for this experiment.
 
 ## Set up and start
 
+For an always-on Google Cloud VM, use the [cloud deployment instructions](deploy/README.md).
+The instructions below start a local experiment with manual restart behavior.
+
 Recommended remote connection: `kinship-agent-be` now serves the versioned
 external API in its existing Ki deployment. See the
 [API setup guide](https://github.com/mmosh-pit/kinship-agent-be/blob/dev/docs/EXTERNAL-AGENT-API.md).

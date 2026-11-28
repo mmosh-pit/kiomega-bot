@@ -1,0 +1,8 @@
+# Persistent VM deployment; the base Compose file keeps local experiments manual.
+# Telegram 409 handling stops polling inside the bridge instead of exiting it,
+# so container restart policies do not retry that conflict automatically.
+services:
+  bridge:
+    restart: unless-stopped
+  omega:
+    restart: unless-stopped
