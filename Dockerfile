@@ -1,5 +1,5 @@
 # Kimega's Omega runner: one bounded Omega task per request, called by Ki.
-# The first bot's Telegram bridge and Ki callbacks are not here (main keeps them).
+# The earlier Telegram bot is retired (its last version: commit 8ed6162).
 FROM singularitynet/omega:v0.1.23
 COPY runner /opt/kimega/runner
 COPY config/job.yaml /opt/kimega/job.yaml
