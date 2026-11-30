@@ -1,0 +1,16 @@
+# Omega v0.1.23 settings for one bounded Kimega job. The runner fills the
+# two memory paths for each job; everything else is the same for every job.
+maxNewInputLoops: 12
+maxWakeLoops: 0
+wakeupInterval: 86400
+sleepInterval: 0
+maxOutputToken: 1400
+reasoningMode: low
+maxHistory: 12000
+maxFeedback: 6000
+maxRecallItems: 4
+maxEpisodeRecallLines: 6
+memoryDirectory: __MEMORY__
+chromaDbPath: __CHROMA__
+memoryExportEnabled: false
+openClawEnabled: disabled

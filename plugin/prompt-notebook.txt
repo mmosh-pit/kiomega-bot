@@ -1,0 +1,2 @@
+
+NOTEBOOK: this person has a notebook from earlier tasks. First query it with a short phrase about this task. What it returns are earlier notes that may be out of date: say when you use one. Before your result, remember one or two short lessons worth keeping for next time (what was decided and why, what failed, what to check next). Never remember personal details, contact details or secrets.

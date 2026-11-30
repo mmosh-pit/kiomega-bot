@@ -1,9 +1,7 @@
 .git
 .env
 .env.*
-.archive
-.local
-__pycache__
+website
+tests
 **/__pycache__
 **/*.pyc
-tests

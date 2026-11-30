@@ -1,8 +1,6 @@
 .env
 .env.*
 !.env.example
-.archive/
-.local/
 __pycache__/
 *.pyc
 .DS_Store
