@@ -398,6 +398,7 @@ No keys and no Docker needed. The tests cover the command checks
 | `tests/` | The unit tests. |
 | `website/` | The kimega.bot content site. Separate: Vercel deploys it from this folder. |
 | `Dockerfile` | Builds on `singularitynet/omega:v0.1.23`. |
+| `LICENSE` | The Apache License, Version 2.0. |
 
 ---
 
@@ -429,3 +430,17 @@ No keys and no Docker needed. The tests cover the command checks
 To see what Omega did in a task, start the container with `OMEGA_KEEP_LOGS=on`,
 run the task, and read `/data/logs/<run id>.log` inside the container. Turn it
 off again afterwards.
+
+---
+
+## License
+
+This repository is licensed under the **Apache License, Version 2.0**. See
+[LICENSE](LICENSE). That covers everything in it, including `website/`.
+
+It builds on [Omega](https://github.com/singnet/Omega) by the SingularityNET
+Foundation, which is also Apache 2.0. The Docker image starts from Omega's own
+image (`singularitynet/omega:v0.1.23`). At build time, `runner/memory_scope.py`
+changes where Omega keeps each task's memory. Everything inside Omega's image
+keeps its own license.
+
