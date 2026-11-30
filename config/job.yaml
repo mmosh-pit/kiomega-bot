@@ -4,7 +4,7 @@ maxNewInputLoops: 12
 maxWakeLoops: 0
 wakeupInterval: 86400
 sleepInterval: 0
-maxOutputToken: 1400
+maxOutputToken: 4000
 reasoningMode: low
 maxHistory: 12000
 maxFeedback: 6000

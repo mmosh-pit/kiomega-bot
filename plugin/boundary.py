@@ -40,6 +40,12 @@ _NAME = re.compile(r'^[A-Za-z][A-Za-z0-9_-]{0,47}$')
 _VARIABLE = re.compile(r'^\$[1-9]$')
 _NUMBER = re.compile(r'^(?:0(?:\.\d{1,4})?|1(?:\.0{1,4})?|\.\d{1,4})$')
 _TOKEN = re.compile(r'\(|\)|[^\s()]+')
+# An engine result carried into the next weighing (0.5714285714285715) is rounded, not refused.
+_LONG_NUMBER = re.compile(r'(?<![\w.$])([01]?\.\d{5,})(?![\w.])')
+
+
+def _short_number(match):
+    return ('%.4f' % round(float(match.group(1)), 4)).rstrip('0').rstrip('.')
 
 
 def encode_result(value):
@@ -129,7 +135,10 @@ def _truth(node):
 
 def check_weigh(expression):
     """One (|- premise premise) or (|~ premise premise); each premise (statement (stv f c))."""
-    if not isinstance(expression, str) or not 0 < len(expression) <= MAX_WEIGH_CHARS:
+    if not isinstance(expression, str):
+        raise ValueError('weigh_size')
+    expression = _LONG_NUMBER.sub(_short_number, expression)
+    if not 0 < len(expression) <= MAX_WEIGH_CHARS:
         raise ValueError('weigh_size')
     if any(marker in expression for marker in _MARKERS):
         raise ValueError('weigh_marker')
@@ -163,49 +172,62 @@ def _memory_words(rest):
 
 
 def _result_value(payload):
+    """The result JSON at the start of payload and how many characters it used.
+    A JSON string that holds the JSON is read once more (some models quote it)."""
+    stripped = payload.lstrip()
     try:
-        value, end = _DECODER.raw_decode(payload)
+        value, end = _DECODER.raw_decode(stripped)
         if isinstance(value, str):
             value = _DECODER.raw_decode(value.strip())[0]
-            end = None
     except ValueError:
         raise ValueError('result_json')
-    if end is not None and payload[end:].strip():
-        raise ValueError('result_json')
-    return value
+    return value, len(payload) - len(stripped) + end
 
 
 # Where a command starts: at a line start, or glued right after the end of the
-# previous command ("...)))weigh (|- ..." or "..._weigh"), never mid-sentence.
-_START = re.compile(r'(?:^[ \t>*-]*|(?<=[)\]}_]))\(?(kiduna|weigh|query|remember)\b', re.I | re.M)
+# previous command ("...)))weigh (|- ..." or "..._weigh"), never mid-sentence; and
+# a weigh that opens a logic expression wherever it is glued ("evidenceweigh (|- ...",
+# "command.weigh (|~ ..."), since no sentence holds that.
+_START = re.compile(r'(?:^[ \t>*-]*|(?<=[)\]}_]))\(?(kiduna|weigh|query|remember)\b'
+                    r'|(weigh)(?=\s*["\'`]?\(\s*\|[-~])', re.I | re.M)
 
 
-def restrict_reply(raw, job, weighed=0, lessons=0):
+def restrict_reply(raw, job, weighed=0, lessons=0, seen=()):
     """(commands for Omega's loop, their kinds) or ValueError with a short reason code.
 
-    A reply may hold a few commands; a kiduna result takes the rest of the reply.
-    Anything that is not one of this job's commands is dropped, never run. In the
-    weigh mode the engine must answer first: weigh commands run before any result,
-    and a result is refused while no engine result exists (`weighed` = 0).
-    With a notebook, what a query returns is read before any result (a result in
-    the same reply waits), and when no lesson was kept (`lessons` = 0) one short
-    lesson, the task and the answer, is kept with the result."""
+    A reply may hold a few commands, before or after a kiduna result (its JSON is
+    read as text, never as commands). Anything that is not one of this job's
+    commands is dropped, never run. In the weigh mode the engine must answer
+    first: weigh commands run before any result, and a result is refused while no
+    engine result exists (`weighed` = 0); an expression already weighed in this
+    job (`seen`) is not weighed again. With a notebook, what a query returns is
+    read before any result (a result in the same reply waits), and when no lesson
+    was kept (`lessons` = 0) one short lesson, the task and the answer, is kept
+    with the result."""
     if not isinstance(raw, str) or not raw.strip() or len(raw) > MAX_RAW:
         raise ValueError('empty_or_too_long')
     text = _strip_fences(raw)
     refs = [context['ref'] for context in job['contexts']]
     starts = list(_START.finditer(text))
-    commands, kinds, problems, result = [], [], [], None
+    done = {' '.join(str(expression).split()) for expression in seen}
+    commands, kinds, problems, result, skip_to = [], [], [], None, 0
     for number, match in enumerate(starts):
-        word = match.group(1).lower()
-        stop = len(text) if word == 'kiduna' or number + 1 == len(starts) else starts[number + 1].start()
+        if match.start() < skip_to:
+            continue                        # inside the result's JSON: words, not commands
+        word = (match.group(1) or match.group(2)).lower()
+        stop = len(text) if number + 1 == len(starts) else starts[number + 1].start()
         rest = text[match.end():stop].strip()
         try:
             if word == 'kiduna':
-                if rest.endswith(')') and match.group(0).lstrip(' \t>*-').startswith('('):
-                    rest = rest[:-1].rstrip()
-                result = encode_result(check_result(_result_value(rest), refs))
-                break
+                try:
+                    value, used = _result_value(text[match.end():])
+                except ValueError as problem:
+                    problems.append(str(problem))
+                    break                   # unreadable JSON: nothing after it is read
+                skip_to = match.end() + used
+                if result is None:
+                    result = encode_result(check_result(value, refs))
+                continue
             if len(commands) >= MAX_COMMANDS:
                 continue
             if word in ('query', 'remember'):
@@ -216,7 +238,11 @@ def restrict_reply(raw, job, weighed=0, lessons=0):
             elif word == 'weigh':
                 if job['mode'] != 'weigh':
                     raise ValueError('weigh_not_offered')
-                commands.append('weigh ' + check_weigh(rest.strip().strip('`"\'').rstrip(':;,.')))
+                expression = check_weigh(rest.strip().strip('`"\'').rstrip(':;,.'))
+                if expression in done:
+                    raise ValueError('weigh_repeat')
+                done.add(expression)
+                commands.append('weigh ' + expression)
                 kinds.append('weigh')
         except ValueError as problem:
             problems.append(str(problem))
@@ -236,6 +262,17 @@ def restrict_reply(raw, job, weighed=0, lessons=0):
     if not commands:
         raise ValueError(problems[0] if problems else 'unsupported_command')
     return '\n'.join(commands), kinds
+
+
+def turn_note(job, calls, weighed):
+    """A line for this call's prompt, from the job's own counters (never model text)."""
+    if job['max_calls'] - calls <= 1:
+        return ('LAST_CALL: this is the last reply this task allows. Write the result now with kiduna'
+                + (', using only the numbers the engine returned.' if weighed else '.'))
+    if job['mode'] == 'weigh' and weighed:
+        return (f'ENGINE_RESULTS_SO_FAR: {weighed}. Weigh the next piece of evidence together with the merged '
+                'statement, or, when every piece is in, write the result with kiduna.')
+    return ''
 
 
 def restrict_command(raw, job, weighed=0, lessons=1):

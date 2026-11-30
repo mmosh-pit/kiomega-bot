@@ -15,6 +15,9 @@ class Validate(unittest.TestCase):
         job = jobs.validate(dict(GOOD))
         self.assertEqual((job['mode'], job['notebook'], job['max_calls'], job['timeout_seconds']), ('think', None, 4, 110))
         self.assertEqual(jobs.validate(dict(GOOD, mode='weigh'))['max_calls'], 6)
+        self.assertEqual(job['max_output_tokens'], 4000)          # reasoning and reply share it
+        with self.assertRaises(jobs.JobError):
+            jobs.validate(dict(GOOD, max_output_tokens=4001))
 
     def test_refused(self):
         bad = [dict(GOOD, run_id='omega:xyz'), dict(GOOD, notebook='../../etc'), dict(GOOD, mode='shell'),

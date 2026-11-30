@@ -94,7 +94,8 @@ def validate(body):
     return {
         'run_id': run_id, 'notebook': notebook, 'mode': mode, 'task': task.strip(), 'contexts': clean,
         'max_calls': _int(body, 'max_calls', 1, 8, DEFAULT_CALLS[mode]),
-        'max_output_tokens': _int(body, 'max_output_tokens', 128, 1400, 1400),
+        # The model's reasoning and its reply share this limit (1 Dec: 1400 left no room for a weighed result).
+        'max_output_tokens': _int(body, 'max_output_tokens', 128, 4000, 4000),
         'timeout_seconds': _int(body, 'timeout_seconds', 10, 170, 110),
     }
 

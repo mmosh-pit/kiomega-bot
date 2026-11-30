@@ -5,7 +5,8 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'plugin'))
-from boundary import check_weigh, decode_result, restrict_command, restrict_reply, restricted_prompt  # noqa: E402
+from boundary import (check_weigh, decode_result, restrict_command, restrict_reply, restricted_prompt,  # noqa: E402
+                      turn_note)
 
 JOB = {'mode': 'think', 'notebook': None, 'contexts': [{'ref': 'note:1', 'revision': '1', 'text': 'x'}]}
 NOTEBOOK = dict(JOB, notebook='a' * 64)
@@ -102,13 +103,10 @@ class Prompt(unittest.TestCase):
         self.assertIn('weigh expression', restricted_prompt(self.PROMPT, WEIGH))
 
 
-if __name__ == '__main__':
-    unittest.main()
-
 
 class GluedAndOrdered(unittest.TestCase):
     def test_glued_commands_are_split(self):
-        raw = 'weigh ' + NAL + 'weigh ' + NAL + 'kiduna {"text": "made up numbers", "source_refs": []}'
+        raw = 'weigh ' + NAL + 'weigh ' + PLN + 'kiduna {"text": "made up numbers", "source_refs": []}'
         commands, kinds = restrict_reply(raw, WEIGH, weighed=0)
         self.assertEqual(kinds, ['weigh', 'weigh'])           # the result waits for the engine
         self.assertNotIn('kiduna', commands)
@@ -122,6 +120,14 @@ class GluedAndOrdered(unittest.TestCase):
     def test_result_text_may_mention_commands(self):
         raw = 'kiduna {"text": "I ran weigh (|- a b) and query x", "source_refs": []}'
         self.assertEqual(restrict_reply(raw, NOTEBOOK, lessons=1)[1], ['result'])
+
+    def test_a_weigh_glued_to_words_still_starts(self):
+        commands, kinds = restrict_reply('query earlier demo tests weigh ' + NAL, dict(WEIGH, notebook='a' * 64))
+        self.assertEqual(commands, 'query earlier demo tests\nweigh ' + NAL)
+        self.assertEqual(restrict_reply('We need one command.weigh ' + NAL, WEIGH)[0], 'weigh ' + NAL)
+        self.assertEqual(restrict_reply('evidenceweigh "' + NAL + '"', WEIGH)[0], 'weigh ' + NAL)
+        with self.assertRaises(ValueError):                 # "weigh" in a sentence is not a command
+            restrict_reply('Please weigh the options carefully.', WEIGH)
 
     def test_underscore_glued_start(self):
         self.assertEqual(restrict_reply('_weigh ' + NAL, WEIGH)[1], ['weigh'])
@@ -144,3 +150,52 @@ class Notebook(unittest.TestCase):
         self.assertEqual(kinds, ['result'])
         kinds = restrict_reply('remember B won\nkiduna {"text": "Use B", "source_refs": []}', self.JOB, lessons=0)[1]
         self.assertEqual(kinds, ['remember', 'result'])
+
+
+class ResultWithCommands(unittest.TestCase):
+    """1 Dec: Omega wrote its answer and its weigh commands in one reply, then weighed the same pair again."""
+    RESULT = 'kiduna {"text": "Ready, engine says 0.8", "source_refs": ["note:1"]}'
+
+    def test_weigh_after_a_result_runs_and_the_result_waits(self):
+        commands, kinds = restrict_reply(self.RESULT + '\nweigh ' + NAL, WEIGH, weighed=0)
+        self.assertEqual((commands, kinds), ('weigh ' + NAL, ['weigh']))
+
+    def test_prose_after_a_result_is_dropped(self):
+        commands, kinds = restrict_reply(self.RESULT + '\nThe positive signals are mixed.', JOB)
+        self.assertEqual(kinds, ['result'])
+        self.assertNotIn('positive', commands)
+
+    def test_words_inside_the_result_are_never_commands(self):
+        raw = 'kiduna {"text": "we weighed (a)weigh ' + NAL + ' and (b)remember x", "source_refs": []}'
+        self.assertEqual(restrict_reply(raw, dict(WEIGH, notebook='a' * 64), weighed=1, lessons=1)[1], ['result'])
+
+    def test_an_unreadable_result_stops_the_reading(self):
+        with self.assertRaises(ValueError) as caught:
+            restrict_reply('kiduna {"text": "cut off\nremember x', NOTEBOOK)
+        self.assertEqual(str(caught.exception), 'result_json')
+
+    def test_an_expression_is_weighed_once(self):
+        with self.assertRaises(ValueError) as caught:
+            restrict_reply('weigh ' + NAL, WEIGH, weighed=1, seen=['  ' + NAL.replace(' ', '  ')])
+        self.assertEqual(str(caught.exception), 'weigh_repeat')
+        self.assertEqual(restrict_reply('weigh ' + NAL + '\nweigh ' + NAL, WEIGH)[1], ['weigh'])
+        commands, kinds = restrict_reply('weigh ' + NAL + '\n' + self.RESULT, WEIGH, weighed=1, seen=[NAL])
+        self.assertEqual(kinds, ['result'])                # the repeat is dropped; the result stands
+
+    def test_an_engine_number_carried_forward_is_rounded(self):
+        merged = '(|- ((--> a b) (stv 0.8000000000000002 0.5714285714285715)) ((--> a b) (stv 0.76 0.4)))'
+        self.assertEqual(check_weigh(merged), '(|- ((--> a b) (stv 0.8 0.5714)) ((--> a b) (stv 0.76 0.4)))')
+        self.assertEqual(check_weigh(merged.replace('0.8000000000000002', '1.0000000000000002')),
+                         '(|- ((--> a b) (stv 1 0.5714)) ((--> a b) (stv 0.76 0.4)))')
+
+    def test_the_host_says_when_the_last_call_comes(self):
+        job = dict(WEIGH, max_calls=6)
+        self.assertEqual(turn_note(job, 0, 0), '')
+        self.assertIn('ENGINE_RESULTS_SO_FAR: 2', turn_note(job, 3, 2))
+        self.assertIn('LAST_CALL', turn_note(job, 5, 2))
+        self.assertIn('numbers the engine returned', turn_note(job, 5, 2))
+        self.assertTrue(turn_note(dict(JOB, max_calls=4), 3, 0).startswith('LAST_CALL'))
+
+
+if __name__ == '__main__':
+    unittest.main()
