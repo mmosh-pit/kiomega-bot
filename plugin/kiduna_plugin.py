@@ -25,7 +25,9 @@ FIX_HINTS = {
     'weigh_operator': 'use weigh (|- (statement (stv f c)) (statement (stv f c)))',
     'weigh_premise': 'use weigh (|- (statement (stv f c)) (statement (stv f c)))',
     'weigh_parentheses': 'check the parentheses of the weigh expression',
-    'result_json': 'the result is kiduna followed by one JSON object with text and source_refs',
+    'result_json': ('return kiduna followed by valid JSON with double-quoted field names "text" and '
+                    '"source_refs"; text is a JSON string and source_refs is an array of JSON strings; '
+                    'escape quotes and newlines inside strings, with no trailing commas'),
     'result_shape': 'the result JSON has exactly text and source_refs',
     'unknown_source': 'cite only ref ids that appear in CURRENT_TASK',
     'weigh_first': 'run weigh first, then write the result with the numbers the engine returned',

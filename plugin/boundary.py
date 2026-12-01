@@ -171,14 +171,48 @@ def _memory_words(rest):
     return words[:MAX_MEMORY_CHARS]
 
 
+def _decode_result_json(payload):
+    """Read JSON, tolerating only omitted quotes on the two result field names.
+
+    Values still use the JSON decoder. Never rewrite answer text, evaluate code,
+    or repair arbitrary syntax. Return an offset in the original input so later
+    commands and command-like words inside the answer keep their boundaries.
+    """
+    try:
+        return _DECODER.raw_decode(payload)
+    except ValueError:
+        pass
+    if not payload.startswith('{'):
+        raise ValueError('result_json')
+    value, pos = {}, 1
+    while True:
+        field = re.match(r'\s*("(?:text|source_refs)"|text|source_refs)\s*:\s*', payload[pos:])
+        if field is None:
+            raise ValueError('result_json')
+        key = field.group(1).strip('"')
+        if key in value:
+            raise ValueError('result_json')
+        pos += field.end()
+        item, used = _DECODER.raw_decode(payload[pos:])
+        value[key] = item
+        pos += used
+        while pos < len(payload) and payload[pos].isspace():
+            pos += 1
+        if payload[pos:pos + 1] == '}':
+            return value, pos + 1
+        if payload[pos:pos + 1] != ',':
+            raise ValueError('result_json')
+        pos += 1
+
+
 def _result_value(payload):
     """The result JSON at the start of payload and how many characters it used.
     A JSON string that holds the JSON is read once more (some models quote it)."""
     stripped = payload.lstrip()
     try:
-        value, end = _DECODER.raw_decode(stripped)
+        value, end = _decode_result_json(stripped)
         if isinstance(value, str):
-            value = _DECODER.raw_decode(value.strip())[0]
+            value = _decode_result_json(value.strip())[0]
     except ValueError:
         raise ValueError('result_json')
     return value, len(payload) - len(stripped) + end

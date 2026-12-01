@@ -35,6 +35,60 @@ class Result(unittest.TestCase):
             restrict_command('kiduna {"text": "x", "source_refs": [], "send": "all"}', JOB)
 
 
+class UnquotedResultFields(unittest.TestCase):
+    def test_only_missing_field_quotes_are_repaired(self):
+        expected = {'text': 'Keep the supplied conclusion.', 'source_refs': ['note:1']}
+        for raw in (
+            '{text: "Keep the supplied conclusion.", source_refs: ["note:1"]}',
+            '{"text": "Keep the supplied conclusion.", source_refs: ["note:1"]}',
+            '{source_refs: ["note:1"], text: "Keep the supplied conclusion."}',
+            '{\n text : "Keep the supplied conclusion.",\n "source_refs" : ["note:1"]\n}',
+        ):
+            for wrap in ('{}', '({})', '(({}))'):
+                with self.subTest(raw=raw, wrap=wrap):
+                    command, kinds = restrict_reply(wrap.format('kiduna ' + raw), JOB)
+                    self.assertEqual(kinds, ['result'])
+                    self.assertEqual(decode_result(command.split(' ', 1)[1]), expected)
+
+    def test_answer_strings_and_command_boundaries_are_preserved(self):
+        answer = 'Quoted "text", Unicode ₹, {text: unchanged}, slash \\ and\n(query)remember never execute'
+        payload = '{text: ' + json.dumps(answer) + ', source_refs: ["note:1"]}'
+        for raw in (payload, json.dumps(payload)):
+            commands, kinds = restrict_reply('kiduna ' + raw + '\nremember separate note', NOTEBOOK, lessons=1)
+            self.assertEqual(kinds, ['remember', 'result'])
+            self.assertEqual(commands.splitlines()[0], 'remember separate note')
+            self.assertEqual(decode_result(commands.splitlines()[-1].split(' ', 1)[1])['text'], answer)
+
+    def test_invalid_values_sources_and_extra_fields_still_fail(self):
+        for raw in (
+            '{text: "x", source_refs: ["unknown"]}',
+            '{text: "x", source_refs: [], send: "all"}',
+            '{text: "x", source_refs: [], "send": "all"}',
+            '{text: "x", text: "y", source_refs: []}',
+            '{text: "x", source_refs: "note:1"}',
+            '{text: 42, source_refs: []}',
+            '{text: "x"}',
+            '{text: "x", source_refs: [],}',
+            "{text: 'x', source_refs: []}",
+            '{text: "unterminated, source_refs: []}',
+            '{text: "x", source_refs: ["note:1",]}',
+            '{text: __import__("os"), source_refs: []}',
+            '{text: {text: "x"}, source_refs: []}',
+        ):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                restrict_reply('kiduna ' + raw, NOTEBOOK)
+
+    def test_unreadable_result_still_stops_following_commands(self):
+        with self.assertRaisesRegex(ValueError, 'result_json'):
+            restrict_reply('kiduna {text: "cut off\nremember must not execute', NOTEBOOK)
+
+    def test_repair_does_not_bypass_weigh_requirement(self):
+        raw = 'kiduna {text: "A supported conclusion.", source_refs: []}'
+        with self.assertRaisesRegex(ValueError, 'weigh_first'):
+            restrict_reply(raw, WEIGH)
+        self.assertEqual(restrict_reply(raw, WEIGH, weighed=1)[1], ['result'])
+
+
 class Commands(unittest.TestCase):
     def test_omega_tools_refused(self):
         for raw in ('shell rm -rf /', 'send hello', 'metta (shell "ls")', 'write-file a b', 'websearch x', 'pin x'):
