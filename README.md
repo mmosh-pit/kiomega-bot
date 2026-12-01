@@ -345,6 +345,24 @@ tasks at once (see step 4 above).
 
 ## On the dev server
 
+To start the runner manually on Ki's dev server, create a private `.env` from
+`.env.example` and fill in the OpenAI and runner keys. Ki's Docker network must
+already exist as `kinship-network`. From this repository, run:
+
+```sh
+chmod 600 .env
+docker compose up -d --build
+docker compose ps
+```
+
+`compose.yaml` starts `kinship-omega` on Ki's Docker network and publishes port
+8030 on the server. Restrict access to that port with the server firewall.
+Its notebooks stay in the named
+`kinship-omega-data` volume. To stop the runner, use `docker compose stop`;
+do not remove the volume. Ki needs
+`OMEGA_RUNNER_URL=http://kinship-omega:8030` and the matching
+`OMEGA_RUNNER_KEY` in its environment, then a restart.
+
 Nothing runs on the dev server yet: Ki's half is on `feature/omega`, and Ki's
 dev deploy runs only from Ki's `dev` branch.
 

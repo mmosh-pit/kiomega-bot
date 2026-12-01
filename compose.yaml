@@ -1,0 +1,22 @@
+services:
+  omega:
+    build: .
+    image: kimega/omega-runner:dev
+    container_name: kinship-omega
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8030:8030"
+    networks:
+      - kinship
+    volumes:
+      - omega-data:/data
+
+networks:
+  kinship:
+    external: true
+    name: kinship-network
+
+volumes:
+  omega-data:
+    name: kinship-omega-data
