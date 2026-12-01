@@ -1,0 +1,61 @@
+/* Scoped account-preview styles. The original website stylesheet is unchanged. */
+.account-actions{display:flex;align-items:center;gap:22px;flex-shrink:0}
+.account-actions .button{min-height:44px;padding:11px 19px;font-size:15px}
+body:has(#account-dialog[open]){overflow:hidden}
+#account-dialog{width:min(600px,calc(100% - 32px));max-height:calc(100dvh - 40px);padding:0;overflow:hidden;border-radius:12px}
+#account-dialog[open]{display:flex;flex-direction:column}
+#account-dialog .account-banner{flex-shrink:0;background:#e5eadb;padding:20px 65px 18px 30px;border-bottom:1px solid var(--line)}
+#account-dialog .account-banner strong{display:block;font-size:15px;line-height:1.4;margin-bottom:5px}
+#account-dialog .account-banner p{font-size:13px;line-height:1.5;margin:0;color:var(--ink)}
+#account-dialog .account-close{position:absolute;right:14px;top:13px;background:transparent;font-size:28px;width:40px;height:40px;line-height:1;border-radius:50%}
+#account-dialog .account-close:hover{background:#d7dfca}
+#account-dialog .account-scroll{overflow-y:auto;overscroll-behavior:contain;padding:30px 43px 35px;min-height:0}
+#account-dialog .eyebrow{font:700 13px/1.6 'DM Sans',sans-serif;letter-spacing:.1em;margin-bottom:20px}
+#account-dialog h2{font-size:40px;font-weight:500;margin-bottom:18px;outline:none}
+#account-dialog p{font-size:16px;margin-bottom:22px}
+#account-dialog label{display:block;font-size:15px;font-weight:600;margin-bottom:8px}
+#account-dialog input,#account-dialog select{font:inherit;color:inherit}
+#account-dialog input:not([type=checkbox]),#account-dialog select{width:100%;background:#fff;border:1px solid #9aa78f;border-radius:5px;min-height:49px;padding:11px 13px;font-size:16px}
+#account-dialog input:disabled{opacity:.6}
+#account-dialog input:focus-visible,#account-dialog select:focus-visible{outline:3px solid #99702d;outline-offset:4px}
+#account-dialog .field{margin-bottom:20px}
+#account-dialog .fields-row{display:grid;grid-template-columns:110px 1fr;gap:15px}
+#account-dialog .check-label{display:flex;align-items:flex-start;gap:10px;font-weight:400}
+#account-dialog .check-label input{width:19px;height:19px;accent-color:var(--green);margin:3px 0;flex-shrink:0}
+#account-dialog .password-wrap{position:relative}
+#account-dialog .password-wrap input{padding-right:70px}
+#account-dialog .password-wrap button{position:absolute;right:5px;top:7px;background:none;font-size:13px;min-height:35px;padding:5px 10px}
+#account-dialog .text-button{border-bottom:1px solid currentColor;font-weight:600}
+#account-dialog .form-actions{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:27px 0 18px}
+#account-dialog .form-actions .primary{flex:1}
+#account-dialog .back-button{background:none;text-decoration:underline;font-size:15px;padding:12px 5px}
+#account-dialog .form-switch{font-size:14px;text-align:center;margin-top:20px}
+#account-dialog .form-switch button{background:none;text-decoration:underline;font-weight:600}
+#account-dialog .prototype-note{font-size:13px;line-height:1.5;color:var(--muted);padding-top:16px;margin-bottom:0;border-top:1px solid var(--line)}
+#account-dialog .progress{height:4px;background:#e5eadb;margin-bottom:27px;border-radius:5px;overflow:hidden}
+#account-dialog .progress span{height:100%;display:block;background:var(--green)}
+#account-dialog .status-message{background:#e5eadb;padding:14px 16px;border-radius:5px;font-size:14px;line-height:1.5;margin:16px 0}
+#account-dialog .status-message.error{background:#f3e5d8;color:#713a21}
+#account-dialog .status-message:empty{display:none}
+#account-dialog .hint{font-size:13px;color:var(--muted);margin-top:8px}
+#account-dialog.account-final{width:min(820px,calc(100% - 32px))}
+#account-dialog .entry-heading{font-size:23px;font-weight:600;margin:30px 0 12px}
+#account-dialog .entry-options{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:23px}
+#account-dialog .entry-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;background:#f5f3e9;padding:20px;min-width:0}
+#account-dialog .entry-card h4{font:600 18px/1.4 Manrope,sans-serif;letter-spacing:-.03em;margin:0 0 10px}
+#account-dialog .entry-card p{font-size:14px;line-height:1.5;margin:0 0 18px}
+#account-dialog .entry-status{display:block;font:600 12px/1.5 'DM Sans',sans-serif;letter-spacing:.02em;color:#59665a;margin-top:3px}
+#account-dialog .entry-button{display:flex;align-items:center;justify-content:center;min-height:46px;padding:10px 14px;font-size:14px;font-weight:600;text-align:center;border:1px solid #9aa78f;border-radius:5px;background:transparent;margin-top:auto;line-height:1.4}
+#account-dialog .entry-button:hover{background:#e5eadb}
+#account-dialog .entry-button:disabled{cursor:default;background:#e9ebdf;border-color:#d7dbcb;color:#59665a}
+#account-dialog .entry-button.entry-primary{background:var(--green);color:var(--cream);border-color:var(--green)}
+#account-dialog .entry-button.entry-primary:hover{background:#163823}
+#account-dialog .entry-web{order:-2;background:#edf1df;border-color:#9fb389}
+#account-dialog .entry-learn{order:-1}
+#account-dialog .play-badge{border:0;padding:0;background:transparent;justify-content:flex-start}
+#account-dialog .play-badge:hover{background:transparent}
+#account-dialog .play-badge img{width:180px;max-width:100%;height:auto;margin:-10px 0 -10px -10px}
+#account-dialog .entry-support{font-size:14px;line-height:1.55}
+#account-dialog .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:1050px) and (min-width:781px){.site-header{gap:18px}.site-header nav{gap:15px}.account-actions{gap:14px}}
+@media(max-width:480px){.site-header{height:auto;min-height:84px;flex-wrap:wrap;padding-block:16px}.account-actions{gap:14px}.account-actions .button{padding:10px 12px;font-size:14px}.account-actions .text-button{font-size:14px}#account-dialog,#account-dialog.account-final{width:calc(100% - 24px);max-height:calc(100dvh - 24px)}#account-dialog .account-banner{padding:17px 53px 16px 22px}#account-dialog .account-banner p{font-size:12px}#account-dialog .account-close{right:8px;top:10px}#account-dialog .account-scroll{padding:25px 23px 28px}#account-dialog h2{font-size:33px}#account-dialog .form-actions .button{padding:12px 16px}#account-dialog .entry-options{grid-template-columns:1fr}#account-dialog .entry-web{order:-3}#account-dialog .entry-google{order:-2}#account-dialog .entry-apple{order:-1}#account-dialog .entry-learn{order:0}}

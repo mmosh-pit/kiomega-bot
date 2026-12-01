@@ -1,17 +1,21 @@
 # Kimega website
 
-Content site for kimega.bot: Ki + Omega, supported by the Hive Mind DUNA.
+Buildless public website for kimega.bot. This release keeps the existing live design and content, removes the hero’s Find your place button, and adds the account preview in the header.
 
-This is a standalone, buildless website. Open `index.html` through any local static server, for example `python3 -m http.server 4173`. No package installation, model key, or environment variables are needed.
+Serve this directory with `python3 -m http.server 4173`. No package installation, environment variables, API keys, or build step are required. In Vercel, use the existing kimega-bot project, repository root directory `website`, framework Other, no build command, output `.`.
 
-Deploy this directory as the Vercel project root (`website` in the kiomega-bot repository), with framework Other, no build command, and output directory `.`. Production domain: `kimega.bot`; redirect `www.kimega.bot` to the apex.
+## Account preview
 
-## Scope
+`accounts.js` owns the native account dialog, email/password login preview, and eight signup screens. `accounts.css` is scoped to this dialog and the header account buttons. `destinations.js` defines the public exit links. The existing `app.js` continues to own the original Hive Mind welcome and About previews; its historical login branch is unreachable from the new header.
 
-The user requested a content-only site on November 29, 2026. Signup/login and the Hive Mind welcome are explicitly labeled previews. There is no authentication, personal-data collection, storage, analytics, live AI, or actual Kiduna onboarding connection. The interest buttons only change local page text and do not persist. Google Fonts serves the typography; system fonts provide a fallback.
+All eight screens and login display the development banner. Step 7 contains fictional code XXX-YYYYY; Step 8 opens Kiduna via its official Google Play listing or kiduna.live. The fourth option links to kiduna.ai to learn more. App Store is Coming Soon and has no link.
 
-The site describes intended collaboration and distinguishes it from the initial bot experiment. This directory does not modify the bot, its memory, credentials, or Telegram runtime.
+There is no authentication, verification delivery, account creation, code resolution, membership grant, analytics or personal-data transport/storage. Blank fields allow review. User input exists only in the active form DOM, is cleared on step changes, close, login submission and page exit, and is never added to a URL. Browser extensions or a user's password manager are outside the application's control; sample data is recommended. Existing Google Fonts requests serve typography only. External destinations operate their own services and do not receive form values from this preview.
 
-## Future integration
+Do not connect a second Kimega identity system. A production version must use Kiduna's identity service. Envoy creation and profile setup belong inside Kiduna. Keep the development banner until the actual services have been implemented and verified. The current CSP intentionally blocks connections and form submissions (`connect-src 'none'; form-action 'none'`); production integration needs a reviewed, explicit origin allowlist.
 
-Connect signup/login to the real Kiduna onboarding only after verifying the deployed receiving flow. Carry the source (`kimega`), purpose (`ki-omega-collaboration`), intended community (`hive-mind`), and voluntarily selected interest through onboarding, then welcome the authenticated user through the Hive Mind Guide. Referral context must not grant community membership or permission. Do not assume query parameters alone establish this integration.
+## Assets
+
+`assets/google-play-badge.png` is the unmodified official English Google Play badge from https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png . Google Play and the Google Play logo are trademarks of Google LLC. Other website assets are unchanged. Fonts fall back to system fonts when unavailable.
+
+The complete versioned engineering package contains the preserved baseline, implementation patch, screen inventory, screenshots, integration contracts, test evidence and rollback record. The bot runtime and separate infrastructure handoff are unaffected by this website release.

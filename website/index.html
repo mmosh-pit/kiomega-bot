@@ -7,13 +7,14 @@
   <meta name="theme-color" content="#f5f3e9"><link rel="canonical" href="https://kimega.bot/">
   <meta property="og:title" content="Kimega — Build a mind. Together."><meta property="og:description" content="Human purpose. Collective intelligence. Persistent assistance. Explore the Ki + Omega collaboration, supported by Hive Mind."><meta property="og:type" content="website"><meta property="og:url" content="https://kimega.bot/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+  <link rel="stylesheet" href="accounts.css?v=1.0.0">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header wrap">
   <a href="#" class="brand" aria-label="Kimega home"><span class="brand-symbol" aria-hidden="true">k<span>×</span></span>kimega<span class="brand-dot">.</span></a>
   <nav aria-label="Main navigation"><a href="#partnership">The partnership</a><a href="#hive-mind">Hive Mind</a><a href="#build">What we can build</a></nav>
-  <button class="text-button" data-open="login">Log in <span class="preview-tag">Preview</span></button>
+  <div class="account-actions"><button class="text-button" data-account="login">Log in</button><button class="button primary" data-account="signup">Create Account</button></div>
 </header>
 <main id="main">
 <section class="hero wrap">
@@ -21,7 +22,7 @@
   <h1>Build a mind.<br><em>Together.</em></h1>
   <p class="hero-intro">A meeting place for people and AI to turn shared purpose into work that matters.</p>
   <p class="hero-description">Kimega brings Ki and Omega together in Hive Mind—a community for exploring intelligence, finding collaborators, and building for the benefit of life.</p>
-  <div class="hero-actions"><button class="button primary" data-open="join">Find your place</button><a class="button understated" href="#partnership">Meet Ki + Omega</a></div>
+  <div class="hero-actions"><a class="button understated" href="#partnership">Meet Ki + Omega</a></div>
   <p class="hero-note">Rooted in Kiduna. Supported by the Hive Mind DUNA.</p></div>
   <div class="hero-art" role="img" aria-label="Two intersecting fields of intelligence: Ki brings people and purpose; Omega brings persistent assistance.">
     <div class="art-grid"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
@@ -56,4 +57,11 @@
 </main>
 <footer class="wrap"><div><a href="#" class="brand">kimega<span class="brand-dot">.</span></a><p>Ki + Omega. Together in Hive Mind.</p></div><div class="footer-links"><a href="https://github.com/mmosh-pit/kiomega-bot" target="_blank" rel="noopener noreferrer">Project on GitHub</a><a href="https://www.kiduna.ai/" target="_blank" rel="noopener noreferrer">Discover Kiduna</a><button class="text-button" data-open="about">About this preview</button></div><p class="footer-small">An evolving collaboration, supported by the Hive Mind DUNA.</p></footer>
 <dialog id="welcome-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="Close welcome preview">×</button><p class="eyebrow" id="dialog-eyebrow">WELCOME PREVIEW</p><h2 id="dialog-title">Find your place<br>in Hive Mind.</h2><div id="dialog-body"></div></dialog>
+  <dialog id="account-dialog" aria-labelledby="account-title" aria-describedby="account-warning">
+    <div class="account-banner" id="account-warning"><strong>Currently in development</strong><p>This is a preview of the account experience. BGI Commons judges will be notified when Kimega is ready for testing.</p></div>
+    <button class="account-close" aria-label="Close account preview" type="button">×</button>
+    <div class="account-scroll"><div id="account-content"></div></div>
+  </dialog>
+  <script src="destinations.js?v=1.0.0" defer></script>
+  <script src="accounts.js?v=1.0.0" defer></script>
 </body></html>
