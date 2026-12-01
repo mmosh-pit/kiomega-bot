@@ -152,6 +152,40 @@ class Notebook(unittest.TestCase):
         self.assertEqual(kinds, ['remember', 'result'])
 
 
+class ParenthesizedCommands(unittest.TestCase):
+    """Regression: the laptop chat failed on Omega's ((command ...)) replies."""
+    def test_laptop_reply_reads_notes_before_returning_answer(self):
+        raw = ('((query "laptop battery life price comparison"))\n'
+               '((remember "Prefer longer battery life; state the price tradeoff."))\n'
+               '((kiduna {"text":"Laptop A: 8 hours, Rs 50000.","source_refs":["note:1"]}))')
+        commands, kinds = restrict_reply(raw, dict(NOTEBOOK, task='Compare laptops'))
+        self.assertEqual(kinds, ['query', 'remember'])
+        self.assertEqual(commands, 'query laptop battery life price comparison\n'
+                         'remember Prefer longer battery life; state the price tradeoff.')
+
+    def test_wrapped_result_keeps_json_as_data(self):
+        value = {'text': 'Laptop A. ((remember this is answer text))', 'source_refs': ['note:1']}
+        for wrap in (1, 2):
+            command, kinds = restrict_reply('(' * wrap + 'kiduna ' + json.dumps(value) + ')' * wrap, JOB)
+            self.assertEqual(kinds, ['result'])
+            self.assertEqual(decode_result(command.split(' ', 1)[1]), value)
+
+    def test_wrapped_weigh_still_checks_expression_and_mode(self):
+        for wrap in (1, 2):
+            raw = '(' * wrap + 'weigh ' + NAL + ')' * wrap
+            self.assertEqual(restrict_reply(raw, WEIGH), ('weigh ' + NAL, ['weigh']))
+            with self.assertRaises(ValueError):
+                restrict_reply(raw, JOB)
+        with self.assertRaises(ValueError):
+            restrict_reply('((weigh (shell ls)))', WEIGH)
+
+    def test_wrappers_do_not_enable_other_commands_or_sources(self):
+        for raw in ('((shell ls))', '((send hello))', '((pin x))',
+                    '((kiduna {"text":"A","source_refs":["unknown"]}))'):
+            with self.assertRaises(ValueError, msg=raw):
+                restrict_reply(raw, NOTEBOOK)
+
+
 class ResultWithCommands(unittest.TestCase):
     """1 Dec: Omega wrote its answer and its weigh commands in one reply, then weighed the same pair again."""
     RESULT = 'kiduna {"text": "Ready, engine says 0.8", "source_refs": ["note:1"]}'
