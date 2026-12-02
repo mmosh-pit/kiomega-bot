@@ -19,3 +19,9 @@ Do not connect a second Kimega identity system. A production version must use Ki
 `assets/google-play-badge.png` is the unmodified official English Google Play badge from https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png . Google Play and the Google Play logo are trademarks of Google LLC. Other website assets are unchanged. Fonts fall back to system fonts when unavailable.
 
 The complete versioned engineering package contains the preserved baseline, implementation patch, screen inventory, screenshots, integration contracts, test evidence and rollback record. The bot runtime and separate infrastructure handoff are unaffected by this website release.
+
+## Console prototype
+
+`/console` serves the static Kimega Domain Console. The website footer links to it as “console prototype”. Assets use `/console/` paths so the clean URL works directly.
+
+This is a sample workspace: edits stay in browser memory and reset on reload. Role previews are illustrative, chat is scripted, and no live authentication, membership, AI, or execution service is connected. Only the public prototype files are included; the engineering and infrastructure handoffs stay separate.
